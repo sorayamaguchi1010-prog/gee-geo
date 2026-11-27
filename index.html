@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEE-GEO — What the Owl Saw</title>
+<meta name="description" content="GEE-GEO（ジージョ）。11羽のフクロウと暮らす写真家。日常の中の非日常を撮る。">
+<meta property="og:title" content="GEE-GEO — What the Owl Saw">
+<meta property="og:description" content="11羽のフクロウと暮らす写真家、GEE-GEOのポートフォリオ。">
+<meta property="og:image" content="img/basking.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232a1d12'/%3E%3Ccircle cx='21' cy='32' r='11' fill='%23ffb31a'/%3E%3Ccircle cx='43' cy='32' r='11' fill='%23ffb31a'/%3E%3Ccircle cx='22' cy='32' r='5' fill='%23000'/%3E%3Ccircle cx='44' cy='32' r='5' fill='%23000'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Courier+Prime&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2a1d12; --paper:#f3eee2; --lime:#83bf2c; --lime-d:#4f8a12; --butter:#ebe08a;
+  --pink:#e0566b; --night:#120d09; --amber:#ffb31a; --brown:#231815; --java:#e8c84a;
+  --cond:'Anton',Impact,sans-serif; --type:'Courier Prime',ui-monospace,monospace;
+  --jp:'Zen Kaku Gothic New',system-ui,sans-serif; --hand:'Caveat',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--jp);color:var(--ink);background:var(--paper);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* film grain over everything */
+body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:900;opacity:.13;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;
+  padding:14px clamp(16px,3vw,36px);mix-blend-mode:difference;color:#fff;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav .logo{font-family:var(--cond);font-size:22px;letter-spacing:.04em;text-decoration:none}
+.nav ul{display:flex;gap:clamp(12px,2vw,28px);list-style:none;font-family:var(--type);font-size:13px;letter-spacing:.08em}
+.nav ul a{text-decoration:none;position:relative}
+.nav ul a::after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:0;background:currentColor;transition:width .3s}
+.nav ul a:hover::after{width:100%}
+@media(max-width:720px){.nav ul{display:none}}
+
+/* ---------- HERO : THE OWL WALL ---------- */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#c4ab86;transition:background 1.2s}
+.hero .plaster{position:absolute;inset:0;
+  background:
+   radial-gradient(60% 50% at 70% 20%,rgba(255,240,205,.55),transparent 70%),
+   radial-gradient(40% 40% at 15% 85%,rgba(90,60,30,.25),transparent 70%),
+   radial-gradient(30% 25% at 90% 80%,rgba(90,60,30,.2),transparent 70%);
+  transition:opacity 1.2s}
+.hero .plaster::after{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='5' seed='3'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='3'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.hero .sunbeam{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,246,214,.28) 42%,transparent 55%,rgba(255,246,214,.18) 63%,transparent 72%);
+  transition:opacity 1.2s}
+body.night .hero{background:#2b2119}
+body.night .hero .plaster{opacity:.35}
+body.night .hero .sunbeam{opacity:0}
+.hero .moon{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background:radial-gradient(70% 60% at 50% 45%,rgba(120,140,190,.18),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 40%,rgba(0,0,0,.75))}
+body.night .hero .moon{opacity:1}
+
+.hole{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle at 50% 60%,#1a120b 0 55%,#0b0705 100%);
+  box-shadow:inset 0 calc(var(--s)*.09) calc(var(--s)*.12) rgba(0,0,0,.85),0 1px 0 rgba(255,240,210,.5),0 -2px 6px rgba(70,45,20,.35);
+  cursor:pointer;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.hole::before{/* plaster rim */content:"";position:absolute;inset:-7%;border-radius:50%;
+  background:radial-gradient(circle,transparent 66%,rgba(255,236,200,.22) 70%,transparent 76%);pointer-events:none}
+.hole:hover{transform:translate(-50%,-50%) scale(1.07)}
+.hole:focus-visible{outline:3px solid var(--amber);outline-offset:6px}
+.owl{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:calc(var(--s)*.06);padding-top:calc(var(--s)*.08)}
+.owl::before{/* ear tufts silhouette */content:"";position:absolute;left:22%;right:22%;top:14%;height:30%;
+  background:radial-gradient(40% 70% at 18% 100%,#2c1f14 60%,transparent 62%),radial-gradient(40% 70% at 82% 100%,#2c1f14 60%,transparent 62%);opacity:.0;transition:opacity 1s}
+.hole.tufted .owl::before{opacity:.9}
+.eye{position:relative;width:calc(var(--s)*.27);height:calc(var(--s)*.27);border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,var(--i1) 0,var(--i2) 68%,var(--i3) 100%);
+  box-shadow:0 0 0 calc(var(--s)*.012) #000;transition:box-shadow 1.2s}
+body.night .eye{box-shadow:0 0 0 calc(var(--s)*.012) #000,0 0 calc(var(--s)*.14) color-mix(in srgb,var(--i2) 55%,transparent)}
+.pupil{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#050302;
+  transition:width .6s,height .6s,margin .6s}
+.pupil::after{content:"";position:absolute;width:30%;height:30%;left:18%;top:16%;border-radius:50%;background:rgba(255,255,255,.85)}
+body.night .pupil{width:62%;height:62%;margin:-31% 0 0 -31%}
+.lid{position:absolute;left:-5%;right:-5%;top:-5%;height:0;background:linear-gradient(#4b3523,#2b1d12);border-bottom:2px solid #120b06;transition:height .5s ease;z-index:2}
+.lid.lo{top:auto;bottom:-5%;border-bottom:0;border-top:2px solid #120b06;background:linear-gradient(#2b1d12,#4b3523)}
+.asleep .lid{height:58%}
+.asleep .lid.lo{height:52%}
+.blink .lid{height:56%!important;transition:height .08s}
+.blink .lid.lo{height:55%!important}
+.zz{position:absolute;right:-6%;top:-10%;font-family:var(--hand);font-size:calc(var(--s)*.28);color:#fff6dd;opacity:0;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.asleep .zz{animation:zz 3.2s infinite var(--d,0s)}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(14px,-26px) scale(1.15)}}
+
+.hero-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);text-align:center;pointer-events:none;z-index:3;width:100%}
+.hero-title h1{font-family:var(--cond);font-weight:400;font-size:clamp(78px,17vw,250px);line-height:.85;letter-spacing:.01em;color:#2a1d12;
+  transition:color 1.2s;display:inline-flex;align-items:center}
+body.night .hero-title h1{color:#e9dcc4}
+.hero-title h1 .o{/* the O of GEO is a hole, too */display:inline-block;width:.62em;height:.74em;border-radius:50%;margin-left:.03em;position:relative;pointer-events:auto;
+  background:radial-gradient(circle at 50% 60%,#1a120b 0 55%,#0b0705 100%);box-shadow:inset 0 .06em .08em rgba(0,0,0,.85),0 0 0 .07em currentColor}
+.hero-title h1 .o .owl{--s:1em}
+.hero-title .ruby{font-family:var(--type);font-size:clamp(12px,1.2vw,15px);letter-spacing:.3em;margin-top:clamp(10px,1.6vw,22px);color:#3b2a1b;transition:color 1.2s}
+body.night .hero-title .ruby{color:#cdbb9c}
+.sticker{position:absolute;z-index:4;right:clamp(14px,6vw,110px);bottom:clamp(70px,13vh,140px);width:clamp(92px,11vw,150px);aspect-ratio:3/4;border-radius:50%;
+  border:4px solid var(--pink);overflow:hidden;transform:rotate(8deg);box-shadow:0 10px 24px rgba(0,0,0,.35);background:#2a6fd6}
+.sticker img{width:100%;height:100%;object-fit:cover}
+.sticker span{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-family:var(--cond);color:#f5edc9;font-size:clamp(11px,1.1vw,15px);letter-spacing:.04em}
+.hero-foot{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  padding:16px clamp(16px,3vw,36px);font-family:var(--type);font-size:12.5px;letter-spacing:.05em;color:#2a1d12;transition:color 1.2s}
+body.night .hero-foot{color:#d9c9ad}
+.hero-foot .clock b{font-weight:400;font-family:var(--cond);font-size:18px;letter-spacing:.06em;margin-right:8px}
+.toggle{display:inline-flex;align-items:center;gap:10px;border:1.5px solid currentColor;border-radius:99px;padding:6px 12px;font-family:var(--type);font-size:12px;letter-spacing:.1em}
+.toggle i{display:block;width:30px;height:16px;border-radius:99px;background:currentColor;position:relative;opacity:.9}
+.toggle i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--amber);transition:left .35s}
+body.night .toggle i::after{left:16px;background:#cfd8ff}
+.hint{text-align:center;flex:1;font-family:var(--hand);font-size:clamp(18px,1.8vw,24px);letter-spacing:0}
+.hint .eyes-count{font-family:var(--cond);font-size:1.05em;letter-spacing:.03em}
+.hint{font-size:clamp(17px,1.5vw,22px)}
+@media(max-width:720px){.hero-foot{flex-wrap:wrap}.hint{order:-1;flex-basis:100%;text-align:left;font-size:18px;line-height:1.35}.sticker{display:none}
+  .hero-title .ruby{letter-spacing:.14em;padding:0 20px}}
+
+/* ---------- REVEAL (what the owl saw) ---------- */
+.reveal{position:fixed;inset:0;z-index:800;background:#0b0806;clip-path:circle(0 at var(--rx,50%) var(--ry,50%));
+  transition:clip-path .75s cubic-bezier(.7,0,.2,1);display:grid;place-items:center;visibility:hidden}
+.reveal.open{clip-path:circle(150vmax at var(--rx,50%) var(--ry,50%));visibility:visible}
+.reveal.closing{visibility:visible}
+.reveal figure{max-width:min(92vw,1100px);max-height:86svh;display:flex;flex-direction:column;align-items:center;gap:14px}
+.reveal img{max-height:76svh;width:auto;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.reveal figcaption{color:#e9dcc4;font-family:var(--type);font-size:13px;letter-spacing:.08em;text-align:center}
+.reveal figcaption b{display:block;font-family:var(--cond);font-weight:400;font-size:clamp(24px,3vw,38px);letter-spacing:.04em;color:var(--amber);margin-bottom:4px}
+.reveal .close{position:absolute;top:18px;right:22px;color:#e9dcc4;font-family:var(--type);font-size:13px;letter-spacing:.15em}
+.reveal .nav-arrow{position:absolute;top:50%;transform:translateY(-50%);color:#e9dcc4;font-family:var(--cond);font-size:40px;padding:10px 18px;opacity:.7}
+.reveal .nav-arrow:hover{opacity:1}
+.reveal .prev{left:6px}.reveal .next{right:6px}
+
+/* ---------- SECTIONS common ---------- */
+section{position:relative}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.kicker{font-family:var(--type);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase}
+.big{font-family:var(--cond);font-weight:400;line-height:.88;letter-spacing:.005em}
+.spark{position:absolute;width:var(--w,26px);aspect-ratio:1;pointer-events:none;animation:spin 9s linear infinite}
+.spark::before{content:"";position:absolute;inset:0;background:var(--c,#fff);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- ABOUT ---------- */
+.about{background:var(--lime);color:#fffbe8;overflow:hidden;padding:clamp(80px,12vh,140px) 0 0}
+.about .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:end}
+.about h2{color:var(--lime-d);font-size:clamp(64px,8.4vw,150px);margin-bottom:28px;white-space:nowrap}
+.about .owlcut{position:relative;align-self:end;transform-origin:50% 92%;transition:transform .25s ease-out;will-change:transform}
+.about .owlcut img{width:100%;max-width:600px;margin:0 auto}
+.about .owlcut .say{left:auto;right:4%;top:-14%}
+.about .text{padding-bottom:clamp(60px,10vh,120px)}
+.about .jp{font-size:clamp(14px,1.25vw,16px);line-height:2.25;letter-spacing:.06em}
+.about .en{font-family:var(--type);font-size:13.5px;line-height:1.75;margin-top:26px;color:#f2f7df;max-width:560px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.tags span{font-family:var(--type);font-size:12.5px;letter-spacing:.05em;background:#fffbe8;color:var(--lime-d);padding:6px 12px;border-radius:99px;transform:rotate(var(--r,0deg));box-shadow:2px 3px 0 var(--lime-d)}
+.about .say{position:absolute;font-family:var(--hand);font-size:26px;color:#fffbe8;left:58%;top:6%;transform:rotate(-6deg);white-space:nowrap}
+@media(max-width:820px){.about .grid{grid-template-columns:1fr}.about .owlcut{order:2;max-width:380px;margin:0 auto}.about .text{padding-bottom:20px}.about .say{display:none}}
+
+/* ---------- WORKS : CLOTHESLINE ---------- */
+.works{background:var(--butter);padding:clamp(80px,12vh,140px) 0 clamp(90px,14vh,160px);overflow:hidden}
+.works .head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.works h2{font-size:clamp(70px,11vw,170px);color:#3d2a14}
+.works .series{max-width:440px}
+.works .series h3{font-family:var(--type);font-weight:700;font-size:18px;letter-spacing:.06em;margin-bottom:8px}
+.works .series p{font-size:13.5px;line-height:1.9;letter-spacing:.05em}
+.works .series p.en{font-family:var(--type);font-size:13px;line-height:1.6;margin-top:8px}
+.line-area{position:relative;margin-top:clamp(40px,7vh,80px);height:clamp(360px,36vw,480px)}
+.line-area svg.rope{position:absolute;left:0;top:0;width:100%;height:120px;overflow:visible;pointer-events:none}
+.prints{position:absolute;inset:0}
+.print{position:absolute;top:var(--t);left:var(--l);width:var(--w);transform-origin:50% 0;cursor:zoom-in}
+.print .paper{background:#fffdf6;padding:10px 10px 38px;box-shadow:0 14px 26px rgba(70,50,10,.28),0 2px 0 rgba(0,0,0,.05)}
+.print img{width:100%;aspect-ratio:var(--ar);object-fit:cover}
+.print .cap{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;font-family:var(--cond);font-size:clamp(13px,1.2vw,17px);letter-spacing:.03em}
+.print .cap small{font-family:var(--type);font-size:11px;opacity:.6}
+.pin{position:absolute;top:-24px;left:50%;width:16px;height:46px;margin-left:-8px;z-index:2;border-radius:4px 4px 3px 3px;
+  background:linear-gradient(90deg,#f6f2e8 0 46%,#cfc6b0 47% 53%,#f6f2e8 54%);box-shadow:0 3px 4px rgba(0,0,0,.25)}
+.pin::after{content:"";position:absolute;left:-3px;right:-3px;top:14px;height:7px;border-radius:2px;background:#9b8f78;opacity:.6}
+.print:nth-child(2) .pin{background:linear-gradient(90deg,#9ed36a 0 46%,#6d9e3a 47% 53%,#9ed36a 54%)}
+.print:nth-child(4) .pin{background:linear-gradient(90deg,#f07f90 0 46%,#c4485a 47% 53%,#f07f90 54%)}
+.works .note{position:absolute;font-family:var(--hand);font-size:24px;color:#6a4b1f;transform:rotate(-4deg)}
+@media(max-width:820px){
+  .line-area{height:auto;overflow-x:auto;margin-left:calc(-1*clamp(18px,4vw,48px));margin-right:calc(-1*clamp(18px,4vw,48px));padding:40px 24px 60px;scroll-snap-type:x mandatory}
+  .line-area svg.rope{display:none}
+  .prints{position:relative;display:flex;gap:26px;width:max-content;border-top:2px solid #6a4b1f;padding-top:24px}
+  .print{position:relative;top:auto;left:auto;width:72vw;scroll-snap-align:center}
+  .works .note{display:none}
+}
+
+/* ---------- JAVA : POSTCARDS ---------- */
+.java{background:#1a110b;color:var(--java);padding:clamp(80px,12vh,140px) 0;overflow:hidden}
+.java .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,60px);align-items:center}
+.java h2{font-family:var(--type);font-weight:700;font-size:clamp(28px,3.4vw,46px);letter-spacing:.18em;line-height:1.3;margin-bottom:28px}
+.java .jp{font-size:14.5px;line-height:2.3;letter-spacing:.08em;color:#f1dc8a}
+.java .en{font-family:var(--type);font-size:13px;line-height:1.75;margin-top:24px;color:#cdb876}
+.java .route{margin-top:30px;font-family:var(--hand);font-size:26px;color:#f1dc8a;display:flex;align-items:center;gap:12px}
+.java .route svg{width:120px;height:30px}
+.table{position:relative;height:clamp(460px,48vw,600px)}
+.card{position:absolute;width:var(--w);left:var(--l);top:var(--t);transform:rotate(var(--r));background:#fbf6e9;padding:10px;box-shadow:0 18px 30px rgba(0,0,0,.5);
+  cursor:grab;touch-action:none;user-select:none;transition:box-shadow .2s}
+.card:active{cursor:grabbing;box-shadow:0 28px 44px rgba(0,0,0,.6)}
+.card img{width:100%;aspect-ratio:var(--ar);object-fit:cover;pointer-events:none}
+.card .stamp{position:absolute;right:16px;top:16px;width:46px;height:56px;background:#c9453b;color:#fbf6e9;font-family:var(--type);font-size:8px;letter-spacing:.06em;
+  display:grid;place-items:center;text-align:center;line-height:1.2;outline:2px dashed #fbf6e9;outline-offset:-5px;box-shadow:0 0 0 3px #fbf6e9}
+.card .stamp b{font-family:var(--cond);font-weight:400;font-size:15px;display:block}
+.card .post{position:absolute;right:46px;top:38px;width:70px;height:70px;border:2px solid rgba(40,30,20,.55);border-radius:50%;color:rgba(40,30,20,.6);
+  font-family:var(--type);font-size:7.5px;display:grid;place-items:center;text-align:center;transform:rotate(-14deg);line-height:1.3;pointer-events:none;mix-blend-mode:multiply}
+.card .msg{font-family:var(--hand);color:#3b2a1b;font-size:19px;padding:6px 4px 0}
+.drag-hint{position:absolute;bottom:-6px;right:0;font-family:var(--hand);font-size:22px;color:#cdb876}
+@media(max-width:820px){.java .grid{grid-template-columns:1fr}.table{height:auto;display:grid;gap:22px;padding:10px 6px}
+  .card{position:relative;left:auto;top:auto;width:100%;touch-action:auto}.drag-hint{display:none}}
+
+/* ---------- PORTRAIT : CONTACT SHEET ---------- */
+.portrait{background:var(--brown);color:#efe6d6;padding:clamp(80px,12vh,140px) 0}
+.portrait .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:clamp(36px,6vh,60px)}
+.portrait h2{font-family:var(--cond);font-weight:400;font-size:clamp(64px,10vw,150px);letter-spacing:.18em;line-height:.9}
+.portrait .jp{font-size:14px;line-height:2.1;letter-spacing:.06em}
+.portrait .en{font-family:var(--type);font-size:13px;line-height:1.7;margin-top:16px;color:#cbbfa9}
+.sheet{background:#0d0907;padding:clamp(14px,2vw,26px);display:grid;gap:clamp(14px,2vw,22px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.sheet{padding-top:clamp(26px,3vw,36px)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:20px 6px;position:relative;margin-top:8px;
+  background:
+   radial-gradient(circle 4px at 50% 50%,#d9cdb6 0 3.4px,transparent 4px) 0 4px/22px 12px repeat-x,
+   radial-gradient(circle 4px at 50% 50%,#d9cdb6 0 3.4px,transparent 4px) 0 calc(100% - 4px)/22px 12px repeat-x,#151009}
+.strip::before,.strip::after{position:absolute;left:12px;font-family:var(--type);font-size:9.5px;letter-spacing:.2em;color:#e7a640}
+.strip::before{content:attr(data-a);top:-17px}
+.frame{position:relative;aspect-ratio:3/2;overflow:hidden;cursor:none;background:#000}
+.frame img{width:100%;height:100%;object-fit:cover}
+.frame .no{position:absolute;left:6px;bottom:4px;font-family:var(--type);font-size:10px;color:#e7a640;text-shadow:0 0 3px #000}
+.frame svg{position:absolute;inset:-6%;width:112%;height:112%;pointer-events:none;overflow:visible}
+.frame svg path{fill:none;stroke:#ff3b2f;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.4s ease .2s;filter:drop-shadow(0 0 1px rgba(255,59,47,.6))}
+.frame.marked.seen svg path{stroke-dashoffset:0}
+.frame .pick{position:absolute;right:8px;top:4px;font-family:var(--hand);font-size:22px;color:#ff3b2f;opacity:0;transform:rotate(-8deg);transition:opacity .4s 1.3s}
+.frame.marked.seen .pick{opacity:1}
+.loupe{position:fixed;z-index:700;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);
+  transition:opacity .2s,transform .25s;background-repeat:no-repeat;border:8px solid #e09a1c;
+  box-shadow:0 0 0 3px #000,0 0 0 9px #5a3a10,0 14px 40px rgba(0,0,0,.6),inset 0 0 22px rgba(0,0,0,.5)}
+.loupe.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.loupe::after{content:"";position:absolute;width:22%;height:22%;left:18%;top:14%;border-radius:50%;background:rgba(255,255,255,.25);filter:blur(2px)}
+@media(max-width:820px){.portrait .head{grid-template-columns:1fr}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.frame{cursor:zoom-in}.loupe{display:none}}
+
+/* ---------- END / CONTACT ---------- */
+.end{background:var(--paper);padding:0 0 40px}
+.end .photo{position:relative}
+.end .photo img{width:100%;height:clamp(320px,70vh,760px);object-fit:cover}
+.end .lines{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:22px clamp(18px,4vw,48px) 0;font-family:var(--type);font-size:13px;color:#7a2a2a;line-height:1.6}
+.contact{text-align:center;padding:clamp(70px,12vh,130px) 20px 30px}
+.contact .big{font-size:clamp(60px,10vw,150px);color:var(--ink)}
+.contact p{margin-top:16px;font-size:14px;letter-spacing:.06em;line-height:2}
+.btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--type);font-size:14px;letter-spacing:.08em;
+  border:2px solid var(--ink);border-radius:99px;padding:14px 26px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s,background .2s}
+.btn:hover{transform:translate(-2px,-2px) scale(1.04);box-shadow:7px 7px 0 var(--ink);background:var(--butter)}
+.btn:active{transform:translate(3px,3px) scale(.97);box-shadow:1px 1px 0 var(--ink)}
+.btn svg{width:18px;height:18px}
+.parliament{display:flex;justify-content:center;gap:clamp(6px,1.4vw,16px);margin-top:clamp(60px,9vh,100px);flex-wrap:wrap}
+.mini{position:relative;width:clamp(26px,3.4vw,40px);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.mini:hover{transform:translateY(-6px) rotate(var(--tilt,-8deg))}
+.mini svg{width:100%;height:auto;display:block}
+.mini .hoot{position:absolute;bottom:115%;left:50%;transform:translateX(-50%) scale(.6);opacity:0;background:var(--ink);color:var(--paper);font-family:var(--hand);font-size:18px;padding:2px 10px;border-radius:10px;white-space:nowrap;transition:.25s;pointer-events:none}
+.mini.say .hoot{opacity:1;transform:translateX(-50%) scale(1)}
+.count-line{font-family:var(--type);font-size:12px;letter-spacing:.2em;margin-top:14px;text-align:center;opacity:.7}
+footer{text-align:center;font-family:var(--type);font-size:11.5px;letter-spacing:.12em;padding:40px 0 10px;opacity:.6}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,30px);opacity:0;z-index:850;background:var(--ink);color:var(--paper);
+  padding:9px 18px;border-radius:99px;font-size:13px;letter-spacing:.05em;transition:.4s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="#top">GEE-GEO</a>
+  <ul>
+    <li><a href="#about">ABOUT</a></li>
+    <li><a href="#works">WORKS</a></li>
+    <li><a href="#java">JAVA</a></li>
+    <li><a href="#portrait">PORTRAIT</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+  </ul>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="plaster"></div><div class="sunbeam"></div><div class="moon"></div>
+  <div id="holes"></div>
+  <div class="hero-title">
+    <h1>GEE-GE<span class="o" id="titleO" role="button" tabindex="0" aria-label="フクロウの目"></span></h1>
+    <p class="ruby">ジージョ ／ PHOTOGRAPHER LIVING WITH 11 OWLS</p>
+  </div>
+  <a class="sticker" href="#about" aria-label="GEE-GEOについて"><img src="img/portrait-blue.jpg" alt="GEE-GEOのポートレート"><span>THAT'S ME</span></a>
+  <div class="hero-foot">
+    <div class="clock"><b id="clock">--:--</b><span id="mood">TOKYO</span></div>
+    <div class="hint" id="hint">穴をのぞくと、フクロウが見ていたものが見える。</div>
+    <button class="toggle" id="toggle" aria-label="昼と夜を切り替え"><span id="tlabel">DAY</span><i></i></button>
+  </div>
+</header>
+
+<!-- ================= REVEAL ================= -->
+<div class="reveal" id="reveal" role="dialog" aria-modal="true" aria-label="写真">
+  <button class="close" id="rclose">CLOSE ✕</button>
+  <button class="nav-arrow prev" id="rprev" aria-label="前へ">‹</button>
+  <figure><img id="rimg" alt=""><figcaption id="rcap"></figcaption></figure>
+  <button class="nav-arrow next" id="rnext" aria-label="次へ">›</button>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<section class="about" id="about">
+  <i class="spark" style="--c:#fffbe8;left:6%;top:12%"></i>
+  <i class="spark" style="--c:#f4e04d;--w:18px;left:48%;top:20%;animation-duration:12s"></i>
+  <i class="spark" style="--c:#e0566b;--w:34px;right:8%;top:60%;animation-duration:7s"></i>
+  <div class="wrap grid">
+    <div class="owlcut" id="headtilt"><span class="say">こっち見てる ↓</span><img src="img/about-owl.jpg" alt="ワシミミズクの横顔"></div>
+    <div class="text">
+      <p class="kicker" style="color:var(--lime-d)">01 — who is GEE-GEO</p>
+      <h2 class="big">ABOUT ME</h2>
+      <p class="jp">2002年3月28日生まれ。<br>インドネシア人の父と日本人の母の間に次女として生まれる。<br>中学生の頃、知人から貰ったフィルムカメラをきっかけに<br>写真を撮り始め、現在に至る。<br>GEE-GEO、読み方はジージョ。基本金髪。<br>たまに、イラストや映像も制作する。<br>幼い頃から動物に囲まれて育ち、<br>現在はフクロウ11羽と生活している。<br>日常の中の非日常を見つけたり、<br>生まれてきた環境を再確認するために<br>写真を撮っている。</p>
+      <p class="en">I was born on March 28, 2002, as the second daughter of an Indonesian father and a Japanese mother. My journey into photography began in middle school, when I received a film camera from an acquaintance. I go by the name GEE-GEO, pronounced “Jee-Joh,” and I am usually blonde. Having grown up surrounded by animals, I now share my life with eleven owls.</p>
+      <div class="tags">
+        <span style="--r:-3deg">🇮🇩 × 🇯🇵</span><span style="--r:2deg">FILM since junior high</span><span style="--r:-1deg">usually blonde</span><span style="--r:3deg">photo / illust / movie</span><span style="--r:-2deg">🦉 × 11</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKS ================= -->
+<section class="works" id="works">
+  <i class="spark" style="--c:#e0566b;left:4%;top:9%"></i>
+  <i class="spark" style="--c:#fffdf6;--w:20px;left:40%;top:6%;animation-duration:13s"></i>
+  <div class="wrap">
+    <div class="head">
+      <div><p class="kicker">02 — works</p><h2 class="big">WORKS</h2></div>
+      <div class="series">
+        <h3>OWL series</h3>
+        <p>私とフクロウとの生活を、会話を、ゆっくり流れる時間を。</p>
+        <p class="en">My life with owls. Our conversations. The slow passing of time.</p>
+      </div>
+    </div>
+    <div class="line-area" id="linearea">
+      <svg class="rope" id="rope" preserveAspectRatio="none"><path id="ropePath" d="" stroke="#6a4b1f" stroke-width="2.2" fill="none"/></svg>
+      <div class="prints" id="prints"></div>
+      <span class="note" style="right:2%;top:-6px">洗濯物と一緒に干しました ↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JAVA ================= -->
+<section class="java" id="java">
+  <div class="wrap grid">
+    <div>
+      <p class="kicker" style="color:#cdb876">03 — a journey</p>
+      <h2>Jalan Jalan<br>Java</h2>
+      <p class="jp">父の故郷“インドネシア”<br>私と父は海を超えて違う場所に住んでいる。<br>大人になった私は10年ぶりに父に会いに行った。<br>朝の散歩、家族との会話、ただただ暮らすこと。<br>思い出しに行く旅。</p>
+      <p class="en">My father’s homeland, Indonesia. My father and I live in different places, separated by the sea. As an adult, I traveled to see my father for the first time in ten years. Morning walks, conversations with family, simply living each day. A journey to remember.</p>
+      <div class="route">JAPAN
+        <svg viewBox="0 0 120 30"><path d="M4 22 C 30 -4, 70 -4, 112 18" stroke="#f1dc8a" stroke-width="2" fill="none" stroke-dasharray="5 6"/><path d="M104 12 l9 6 -10 3" stroke="#f1dc8a" stroke-width="2" fill="none"/></svg>
+        JAWA</div>
+    </div>
+    <div class="table" id="table">
+      <span class="drag-hint">ポストカードは動かせます ↺</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PORTRAIT ================= -->
+<section class="portrait" id="portrait">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="kicker" style="color:#e7a640">04 — the beginning</p><h2>Portrait</h2></div>
+      <div>
+        <p class="jp">GEE-GEO の制作のはじまり。<br>人々と出会い、その人たちを撮影し、<br>その出会いをひとつのカタチにして、世の中へ届ける。<br>そうした一つひとつの瞬間を通して、GEE-GEO は自身の創作を始めた。</p>
+        <p class="en">Meeting people, photographing them, and giving those encounters a form to share with the world. It was through these moments that GEE-GEO found the beginning of her creative journey.</p>
+      </div>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+</section>
+<div class="loupe" id="loupe"></div>
+
+<!-- ================= END ================= -->
+<section class="end" id="contact">
+  <div class="photo"><img src="img/end-owls.jpg" alt="並んで日なたぼっこする2羽のモリフクロウ" loading="lazy"></div>
+  <div class="lines"><span>Thank you for taking the time<br>to look through my work.</span><span style="text-align:right">I continue to look for<br>the extraordinary within the ordinary.</span></div>
+  <div class="contact">
+    <p class="kicker">05 — contact</p>
+    <h2 class="big">SAY HOO.</h2>
+    <p>撮影のご依頼・ご相談は、こちらから。<br>人も、場所も、動物も。</p>
+    <div class="btns">
+      <!-- TODO: GEE-GEO の実際のInstagram / メールアドレスに差し替え -->
+      <a class="btn" href="#" id="ig" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
+      <a class="btn" href="#" id="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Mail</a>
+    </div>
+    <div class="parliament" id="parliament" aria-label="11羽のフクロウ"></div>
+    <p class="count-line">ELEVEN OWLS LIVE HERE</p>
+  </div>
+  <footer>© GEE-GEO — WHAT THE OWL SAW</footer>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+/* ---------- data ---------- */
+const OWL = [ // what each owl saw
+  {src:'img/laundry.jpg',t:'Laundry',s:'OWL series'},
+  {src:'img/sharing-the-table.jpg',t:'Sharing the Table',s:'OWL series'},
+  {src:'img/ordinary-morning.jpg',t:'An Ordinary Morning',s:'OWL series'},
+  {src:'img/basking.jpg',t:'Basking',s:'OWL series'},
+  {src:'img/java-sleep.jpg',t:'Afternoon Nap',s:'Jalan Jalan Java'},
+  {src:'img/java-koi.jpg',t:'Koi',s:'Jalan Jalan Java'},
+  {src:'img/java-flower.jpg',t:'Flower',s:'Jalan Jalan Java'},
+  {src:'img/pt-grandma.jpg',t:'Portrait',s:'Portrait'},
+  {src:'img/pt-yellow.jpg',t:'Portrait',s:'Portrait'},
+  {src:'img/pt-bath.jpg',t:'Portrait',s:'Portrait'},
+  {src:'img/pt-kitchen.jpg',t:'Portrait',s:'Portrait'},
+];
+// hole layout: x%, y%, size(vmin), iris palette, tufts
+const IR = {amber:['#ffd35a','#ff9d12','#7a3a00'],yellow:['#fff27a','#f2c614','#6d5200'],orange:['#ffb36b','#f26a0f','#6a1f00'],dark:['#3a2618','#1d120a','#000']};
+const H = [
+  [8,20,13,'orange',1],[25,10,8,'yellow',0],[41,15,9,'dark',0],[62,11,11,'amber',1],[83,19,14,'amber',1],
+  [93,50,8,'yellow',0],[79,79,12,'dark',0],[58,85,8,'orange',1],[34,82,13,'amber',1],[13,70,10,'yellow',0],[5,45,8,'dark',0]
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+
+function owlMarkup(){return `<div class="owl"><div class="eye"><div class="pupil"></div><div class="lid"></div><div class="lid lo"></div></div><div class="eye"><div class="pupil"></div><div class="lid"></div><div class="lid lo"></div></div><span class="zz">z</span></div>`}
+const holes=$('#holes');
+// tall (phone) screens get their own wall: bigger holes, clear of the title and the footer text
+const HM=[[16,12,22],[45,8,14],[76,14,20],[90,31,13],[22,28,15],[58,27,17],[87,63,17],[12,61,15],[40,66,19],[67,61,12],[91,4,9]];
+H.forEach((h,i)=>{
+  const el=document.createElement('div');el.className='hole'+(h[4]?' tufted':'');el.tabIndex=0;el.setAttribute('role','button');
+  el.setAttribute('aria-label',`No.${String(i+1).padStart(2,'0')} のフクロウが見ていたもの`);
+  const p=IR[h[3]];
+  el.style.cssText=`--i1:${p[0]};--i2:${p[1]};--i3:${p[2]};--d:${(i*.37)%3}s`;
+  el.innerHTML=owlMarkup();el.dataset.i=i;holes.appendChild(el);
+});
+function layoutHoles(){
+  const tall=innerWidth/innerHeight<.9;
+  $$('.hole').forEach((el,i)=>{const h=tall?HM[i]:H[i];el.style.setProperty('--x',h[0]+'%');el.style.setProperty('--y',h[1]+'%');el.style.setProperty('--s',tall?h[2]+'vw':h[2]+'vmin')});
+}
+layoutHoles();addEventListener('resize',layoutHoles);
+const tO=$('#titleO');tO.innerHTML=owlMarkup();tO.style.cssText+=';--i1:#ffd35a;--i2:#ff9d12;--i3:#7a3a00';
+const owls=$$('.owl');
+
+/* ---------- day / night (Tokyo time) ---------- */
+let manual=null;
+function tokyoHour(){return +new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',hour12:false}).format(new Date())%24}
+function tick(){
+  const now=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+  $('#clock').textContent=now;
+  const h=tokyoHour();
+  const auto=(h>=18||h<5);
+  const night=manual===null?auto:manual;
+  document.body.classList.toggle('night',night);
+  $('#tlabel').textContent=night?'NIGHT':'DAY';
+  let mood;
+  if(manual!==null) mood=night?'夜にしました。11羽が起きている。':'昼にしました。みんな寝ています。';
+  else if(h>=5&&h<10) mood='TOKYO — 朝。おやすみなさいの時間。';
+  else if(h>=10&&h<16) mood='TOKYO — 昼。ぐっすり眠っている。';
+  else if(h>=16&&h<18) mood='TOKYO — 夕方。そろそろ起きる時間。';
+  else mood='TOKYO — 夜。11羽が起きている。';
+  $('#mood').textContent=mood;
+  setSleep(!night);
+}
+let sleeping=null, dozing=false;
+function setSleep(s){
+  const eff=s||dozing;
+  if(eff===sleeping)return;sleeping=eff;
+  owls.forEach((o,i)=>setTimeout(()=>o.classList.toggle('asleep',eff),eff?i*120:i*60));
+  $('#hint').innerHTML=eff
+    ? 'フクロウは昼寝中。それでも穴をのぞけば、見ていた夢が見える。'
+    : `<span class="eyes-count">22</span> eyes are watching you. — 穴をのぞいてみて。`;
+}
+$('#toggle').addEventListener('click',()=>{
+  const isNight=document.body.classList.contains('night');manual=!isNight;dozing=false;tick();
+  toast(manual?'🌙 夜になった。フクロウが起きた。':'☀️ 朝になった。フクロウが眠った。');
+});
+tick();setInterval(tick,20000);
+
+/* ---------- eyes follow pointer ---------- */
+let px=innerWidth/2,py=innerHeight/2,lastMove=performance.now(),touchy=matchMedia('(hover:none)').matches;
+const pupils=$$('.pupil');
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;wake()},{passive:true});
+addEventListener('scroll',()=>wake(),{passive:true});
+function wake(){lastMove=performance.now();if(dozing){dozing=false;sleeping=null;tick();}}
+let wander={x:0,y:0,t:0};
+function look(ts){
+  // when the pointer is still (or on touch), the owls glance around by themselves
+  if(touchy||ts-lastMove>2500){ if(ts>wander.t){wander={x:Math.random()*innerWidth,y:Math.random()*innerHeight*.9,t:ts+1400+Math.random()*1800}} }
+  const tx=(touchy||ts-lastMove>2500)?wander.x:px, ty=(touchy||ts-lastMove>2500)?wander.y:py;
+  for(const p of pupils){
+    const eye=p.parentElement,r=eye.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;
+    const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,m=Math.min(d/7,r.width*.2);
+    const ox=dx/d*m, oy=dy/d*m;
+    p._x=(p._x||0)+(ox-(p._x||0))*.18; p._y=(p._y||0)+(oy-(p._y||0))*.18;
+    p.style.transform=`translate(${p._x}px,${p._y}px)`;
+  }
+  // night: if nobody moves for a while, the owls doze off
+  if(!sleeping&&!dozing&&!touchy&&ts-lastMove>14000){dozing=true;sleeping=null;setSleep(false);toast('…フクロウたちがうとうとしはじめた。マウスを動かすと起きます。')}
+  requestAnimationFrame(look);
+}
+requestAnimationFrame(look);
+// random blinks
+setInterval(()=>{if(sleeping)return;const o=owls[Math.random()*owls.length|0];o.classList.add('blink');setTimeout(()=>o.classList.remove('blink'),140)},650);
+
+/* ---------- REVEAL ---------- */
+const rv=$('#reveal');let list=[],idx=0,lastFocus=null;
+function show(){const it=list[idx];$('#rimg').src=it.src;$('#rimg').alt=it.t;$('#rcap').innerHTML=`<b>${it.t}</b>${it.s}${it.no?' · '+it.no:''}`;
+  $('#rprev').style.display=$('#rnext').style.display=list.length>1?'':'none'}
+function openPhoto(items,i,x,y){
+  list=items;idx=i;lastFocus=document.activeElement;rv.style.setProperty('--rx',x+'px');rv.style.setProperty('--ry',y+'px');show();
+  rv.classList.remove('closing');requestAnimationFrame(()=>rv.classList.add('open'));document.body.style.overflow='hidden';$('#rclose').focus({preventScroll:true});
+}
+function closePhoto(){rv.classList.add('closing');rv.classList.remove('open');document.body.style.overflow='';setTimeout(()=>rv.classList.remove('closing'),800);lastFocus&&lastFocus.focus({preventScroll:true})}
+$('#rclose').onclick=closePhoto;rv.addEventListener('click',e=>{if(e.target===rv)closePhoto()});
+$('#rprev').onclick=e=>{e.stopPropagation();idx=(idx-1+list.length)%list.length;show()};
+$('#rnext').onclick=e=>{e.stopPropagation();idx=(idx+1)%list.length;show()};
+addEventListener('keydown',e=>{if(!rv.classList.contains('open'))return;if(e.key==='Escape')closePhoto();if(e.key==='ArrowRight')$('#rnext').click();if(e.key==='ArrowLeft')$('#rprev').click()});
+const owlItems=OWL.map((o,i)=>({...o,no:'seen by owl No.'+String(i+1).padStart(2,'0')}));
+function holeOpen(el){
+  const i=+el.dataset.i,r=el.getBoundingClientRect(),o=el.querySelector('.owl');
+  o.classList.add('blink');setTimeout(()=>{o.classList.remove('blink');openPhoto(owlItems,i,r.left+r.width/2,r.top+r.height/2)},160);
+}
+$$('.hole').forEach(h=>{h.addEventListener('click',()=>holeOpen(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();holeOpen(h)}})});
+const pickRandom=()=>{const r=tO.getBoundingClientRect();openPhoto(owlItems,Math.random()*owlItems.length|0,r.left+r.width/2,r.top+r.height/2)};
+tO.addEventListener('click',pickRandom);tO.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pickRandom()}});
+
+/* ---------- ABOUT: the owl tilts its head ---------- */
+const head=$('#headtilt');
+addEventListener('pointermove',e=>{const r=head.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  const dx=(e.clientX-(r.left+r.width/2))/innerWidth;head.style.transform=`rotate(${Math.max(-14,Math.min(14,dx*28))}deg)`},{passive:true});
+
+/* ---------- WORKS: clothesline with swinging prints ---------- */
+const W=[
+  {src:'img/laundry.jpg',t:'Laundry',ar:'405/612',l:3,w:20,t0:58},
+  {src:'img/sharing-the-table.jpg',t:'Sharing the Table',ar:'792/529',l:26,w:27,t0:78},
+  {src:'img/ordinary-morning.jpg',t:'An Ordinary Morning',ar:'792/529',l:55.5,w:23,t0:80},
+  {src:'img/basking.jpg',t:'Basking',ar:'792/529',l:80.5,w:18,t0:66},
+];
+const prints=$('#prints');
+W.forEach((w,i)=>{
+  const d=document.createElement('figure');d.className='print';
+  d.style.cssText=`--l:${w.l}%;--w:${w.w}%;--t:${w.t0}px;--ar:${w.ar}`;
+  d.innerHTML=`<span class="pin"></span><div class="paper"><img src="${w.src}" alt="${w.t}" loading="lazy"><figcaption class="cap"><span>${w.t}</span><small>0${i+1}</small></figcaption></div>`;
+  d.addEventListener('click',e=>openPhoto(W.map(x=>({src:x.src,t:x.t,s:'OWL series'})),i,e.clientX,e.clientY));
+  d.addEventListener('pointerenter',e=>{d._v=(d._v||0)+(e.movementX||2)*.25});
+  prints.appendChild(d);
+});
+function drawRope(){
+  const a=$('#linearea'),wd=a.clientWidth;const sv=$('#rope');sv.setAttribute('viewBox',`0 0 ${wd} 120`);
+  $('#ropePath').setAttribute('d',`M -20 30 Q ${wd/2} 120 ${wd+20} 30`);
+  // hang each print on the curve
+  $$('.print').forEach((p,i)=>{const cx=(W[i].l+W[i].w/2)/100*wd,tt=(cx+20)/(wd+40),y=(1-tt)*(1-tt)*30+2*(1-tt)*tt*120+tt*tt*30;p.style.setProperty('--t',(y-2)+'px')});
+}
+drawRope();addEventListener('resize',drawRope);
+let lastY=scrollY;
+function swing(){
+  const dy=scrollY-lastY;lastY=scrollY;
+  $$('.print').forEach((p,i)=>{
+    p._a=p._a||0;p._v=p._v||0;
+    p._v+=dy*.012*(i%2?1:-1)+Math.sin(performance.now()/1300+i*1.7)*.004; // breeze + scroll gust
+    p._v+=-p._a*.02;p._v*=.965;p._a+=p._v;p._a=Math.max(-18,Math.min(18,p._a));
+    p.style.transform=`rotate(${p._a}deg)`;
+  });
+  requestAnimationFrame(swing);
+}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(swing);
+
+/* ---------- JAVA: draggable postcards ---------- */
+const C=[
+  {src:'img/java-father.jpg',ar:'460/225',w:54,l:2,t:4,r:-5,m:'Bapak, 10年ぶり。'},
+  {src:'img/java-sleep.jpg',ar:'308/202',w:44,l:52,t:0,r:6,m:'昼寝の時間'},
+  {src:'img/java-koi.jpg',ar:'308/199',w:44,l:6,t:46,r:4,m:'鯉がいっぱい'},
+  {src:'img/java-flower.jpg',ar:'308/200',w:42,l:54,t:50,r:-7,m:'朝の散歩で'},
+];
+const table=$('#table');let z=10;
+C.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='card';
+  d.style.cssText=`--w:${c.w}%;--l:${c.l}%;--t:${c.t}%;--r:${c.r}deg;--ar:${c.ar};z-index:${i+1}`;
+  d.innerHTML=`<img src="${c.src}" alt="${c.m}" loading="lazy"><span class="stamp"><span><b>2500</b>INDONESIA</span></span><span class="post">JAWA<br>— 10 YEARS —<br>LATER</span><p class="msg">${c.m}</p>`;
+  let sx,sy,ox,oy,moved=false,drag=false;
+  d.addEventListener('pointerdown',e=>{if(matchMedia('(max-width:820px)').matches)return;drag=true;moved=false;d.setPointerCapture(e.pointerId);d.style.zIndex=++z;sx=e.clientX;sy=e.clientY;ox=d.offsetLeft;oy=d.offsetTop;d.style.transition='none'});
+  d.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;
+    d.style.left=(ox+dx)+'px';d.style.top=(oy+dy)+'px';d.style.transform=`rotate(${c.r+dx*.03}deg)`});
+  d.addEventListener('pointerup',e=>{drag=false;d.style.transition='';if(!moved){openPhoto(C.map(x=>({src:x.src,t:x.m,s:'Jalan Jalan Java'})),i,e.clientX,e.clientY)}});
+  d.addEventListener('click',e=>{if(matchMedia('(max-width:820px)').matches)openPhoto(C.map(x=>({src:x.src,t:x.m,s:'Jalan Jalan Java'})),i,e.clientX,e.clientY)});
+  table.appendChild(d);
+});
+
+/* ---------- PORTRAIT: contact sheet + red marker + owl-eye loupe ---------- */
+const P=[
+  ['pt-grandma.jpg',1],['pt-yellow.jpg',0],['pt-bath.jpg',1],['pt-kitchen.jpg',0],
+  ['pt-drink.jpg',0],['pt-track.jpg',1],['portrait-blue.jpg',0],['pt-bokeh.jpg',0]
+];
+const sheet=$('#sheet');
+const circle='M 18 52 C 10 20, 60 6, 120 8 C 180 10, 198 30, 194 56 C 190 88, 130 98, 80 94 C 30 90, 4 74, 14 46 C 22 26, 60 16, 104 18';
+for(let s=0;s<2;s++){
+  const st=document.createElement('div');st.className='strip';st.dataset.a=s?'GEE-GEO  400  ▸  13A  14  14A  15':'GEE-GEO  400  ▸  9A  10  10A  11';
+  P.slice(s*4,s*4+4).forEach(([f,mark],j)=>{
+    const n=s*4+j, fr=document.createElement('div');fr.className='frame'+(mark?' marked':'');fr.dataset.src='img/'+f;fr.dataset.i=n;
+    fr.innerHTML=`<img src="img/${f}" alt="ポートレート ${n+1}" loading="lazy"><span class="no">${String(9+n).padStart(2,'0')}A</span>`+
+      (mark?`<svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${circle}"/></svg><span class="pick">これ!</span>`:'');
+    st.appendChild(fr);
+  });
+  sheet.appendChild(st);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.6});
+$$('.frame.marked').forEach(f=>io.observe(f));
+const loupe=$('#loupe'),Z=2.6;
+const pItems=P.map((p,i)=>({src:'img/'+p[0],t:'Portrait',s:String(9+i).padStart(2,'0')+'A'}));
+$$('.frame').forEach(fr=>{
+  fr.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=fr.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    loupe.style.backgroundImage=`url(${fr.dataset.src})`;loupe.style.backgroundSize=`${r.width*Z}px ${r.height*Z}px`;
+    loupe.style.backgroundPosition=`${-(x*Z-95)}px ${-(y*Z-95)}px`;loupe.style.left=e.clientX+'px';loupe.style.top=e.clientY+'px';loupe.classList.add('on')});
+  fr.addEventListener('pointerleave',()=>loupe.classList.remove('on'));
+  fr.addEventListener('click',e=>{loupe.classList.remove('on');openPhoto(pItems,+fr.dataset.i,e.clientX,e.clientY)});
+});
+
+/* ---------- CONTACT: a parliament of 11 owls ---------- */
+const hoots=['ホー','ホッホー','…zzz','ホゥ?','ごはん?','ホー','見てるよ','ホホー','ねむい','ホー!','GEE-GEO〜'];
+const cols=['#8a6a44','#a77d4e','#6b5440','#b48a5a','#7d6248','#9c7a55','#5d4a3a','#a98b66','#86664a','#bf9663','#73583f'];
+const parl=$('#parliament');
+for(let i=0;i<11;i++){
+  const m=document.createElement('button');m.className='mini';m.style.setProperty('--tilt',(i%2?8:-8)+'deg');m.setAttribute('aria-label',`フクロウ No.${i+1}`);
+  m.innerHTML=`<span class="hoot">${hoots[i]}</span><svg viewBox="0 0 40 52"><path d="M6 14 L4 2 L14 9 Q20 6 26 9 L36 2 L34 14 Q40 24 37 38 Q32 52 20 52 Q8 52 3 38 Q0 24 6 14Z" fill="${cols[i]}"/><circle cx="13" cy="20" r="6.5" fill="#f4e7c8"/><circle cx="27" cy="20" r="6.5" fill="#f4e7c8"/><circle cx="13" cy="20" r="3.2" fill="#1b120b"/><circle cx="27" cy="20" r="3.2" fill="#1b120b"/><path d="M18 26 L20 31 L22 26Z" fill="#e0a43a"/><path d="M12 36 q8 6 16 0" stroke="rgba(255,240,210,.35)" stroke-width="1.5" fill="none"/></svg>`;
+  m.addEventListener('click',()=>{m.classList.add('say');setTimeout(()=>m.classList.remove('say'),1300)});
+  m.addEventListener('mouseenter',()=>{m.classList.add('say');setTimeout(()=>m.classList.remove('say'),1100)});
+  parl.appendChild(m);
+}
+// placeholders until real links are set
+['#ig','#mail'].forEach(s=>$(s).addEventListener('click',e=>{if($(s).getAttribute('href')==='#'){e.preventDefault();toast('リンクは準備中です 🦉')}}));
+})();
+</script>
+</body>
+</html>
